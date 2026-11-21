@@ -5,7 +5,7 @@ import { handleContact } from "./handlers/contact.js";
 import { handleRegisterPost } from "./handlers/registerPost.js";
 import { sendPendingDigest } from "./digest.js";
 import { WorkerEntrypoint } from "cloudflare:workers";
-import { sendAccessCode } from "./email.js";
+import { sendAccessCode, sendMyfamCode } from "./email.js";
 import { cadastrar, acesso, evento, visita, ErroCadastro } from "./materiais.js";
 
 // Chamado pelo servidor dos painéis (painel.kapota.com.br) por service binding.
@@ -16,6 +16,15 @@ export class Correio extends WorkerEntrypoint {
       throw new Error("Pedido de código inválido");
     }
     await sendAccessCode(this.env, email, String(codigo), typeof nome === "string" ? nome.slice(0, 80) : "");
+    return { ok: true };
+  }
+
+  // Código de login do myfam (Worker myfam-casa-*), com o visual do myfam.
+  async codigoMyfam(email, codigo, nome) {
+    if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(String(codigo))) {
+      throw new Error("Pedido de código inválido");
+    }
+    await sendMyfamCode(this.env, email, String(codigo), typeof nome === "string" ? nome.slice(0, 80) : "");
     return { ok: true };
   }
 }

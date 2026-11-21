@@ -1,4 +1,4 @@
-import { resumo, confirmacao, acessoPainel } from "./templates.js";
+import { resumo, confirmacao, acessoPainel, acessoMyfam } from "./templates.js";
 
 const FROM = "Klysman Kley <novidades@kapota.com.br>";
 
@@ -49,4 +49,10 @@ export async function sendWeeklyDigest(env, email, unsubscribeUrl, posts, weekLa
 export async function sendAccessCode(env, email, codigo, nome) {
   const { assunto, html } = acessoPainel({ codigo, nome });
   return sendEmail(env, { to: email, subject: assunto, html, from: "Painéis Kapota <acesso@kapota.com.br>" });
+}
+
+// Código de login do myfam (app da família); pedido pelo Worker do myfam via service binding (Correio.codigoMyfam).
+export async function sendMyfamCode(env, email, codigo, nome) {
+  const { assunto, html } = acessoMyfam({ codigo, nome });
+  return sendEmail(env, { to: email, subject: assunto, html, from: "myfam <acesso@kapota.com.br>" });
 }

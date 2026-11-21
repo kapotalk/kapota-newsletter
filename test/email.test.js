@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sendAccessCode, sendConfirmationEmail, sendWeeklyDigest } from "../src/email.js";
+import { sendAccessCode, sendConfirmationEmail, sendMyfamCode, sendWeeklyDigest } from "../src/email.js";
 
 const env = { RESEND_API_KEY: "re_test_key" };
 
@@ -19,6 +19,18 @@ afterEach(() => {
 });
 
 describe("email", () => {
+  it("sendMyfamCode manda o código do myfam com remetente e assunto próprios", async () => {
+    await sendMyfamCode(env, "pessoa@example.com", "123456", "Josilenny");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.to).toBe("pessoa@example.com");
+    expect(body.from).toBe("myfam <acesso@kapota.com.br>");
+    expect(body.subject).toBe("123 456 é seu código do myfam");
+    expect(body.html).toContain("123 456");
+    expect(body.html).toContain("Oi, Josilenny.");
+    expect(body.html).not.toContain("Kapota");
+  });
+
   it("sendConfirmationEmail chama a API do Resend com o link certo", async () => {
     await sendConfirmationEmail(env, "a@example.com", "https://worker.example/confirm?token=xyz");
     expect(fetch).toHaveBeenCalledTimes(1);
