@@ -1,4 +1,4 @@
-import { resumo, confirmacao, acessoPainel, acessoMyfam } from "./templates.js";
+import { resumo, confirmacao, acessoPainel, acessoMyfam, acessoAgroop } from "./templates.js";
 
 const FROM = "Klysman Kley <novidades@kapota.com.br>";
 
@@ -55,4 +55,9 @@ export async function sendAccessCode(env, email, codigo, nome) {
 export async function sendMyfamCode(env, email, codigo, nome) {
   const { assunto, html } = acessoMyfam({ codigo, nome });
   return sendEmail(env, { to: email, subject: assunto, html, from: "myfam <acesso@kapota.com.br>" });
+}
+
+export async function sendAgroopCode(env, email, codigo, nome) {
+  const { assunto, html } = acessoAgroop({ codigo, nome });
+  return sendEmail(env, { to: email, subject: assunto, html, from: "Agroop <acesso@kapota.com.br>" });
 }

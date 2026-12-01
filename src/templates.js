@@ -231,3 +231,26 @@ export function acessoMyfam({ codigo, nome }) {
 </body></html>`;
   return { assunto, previa, html };
 }
+
+// Código de login do Agroop (app.agroop.com.br), com o visual do Agroop: fundo creme, cartão verde escuro, número grande.
+export function acessoAgroop({ codigo, nome }) {
+  const formatado = `${codigo.slice(0, 3)} ${codigo.slice(3)}`;
+  const assunto = `${formatado} é seu código do Agroop`;
+  const previa = "Vale por 10 minutos.";
+  const fonte = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+  const mono = "'SF Mono',Menlo,Consolas,'Courier New',monospace";
+  const html = `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(assunto)}</title></head>
+<body style="margin:0;padding:0;background:#F4F1E8;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(previa)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F1E8;"><tr><td align="center" style="padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#133326;border-radius:28px;">
+    <tr><td style="padding:30px 32px 6px;font-family:${fonte};font-size:24px;font-weight:800;letter-spacing:-0.03em;color:#F4F1E8;">agroop<span style="color:#8DC14F;">.</span></td></tr>
+    <tr><td style="padding:10px 32px 0;font-family:${fonte};font-size:16px;line-height:1.5;color:#F4F1E8;">${nome ? `Oi, ${esc(nome)}.` : "Oi."} Seu código pra entrar no Agroop:</td></tr>
+    <tr><td style="padding:14px 32px 18px;font-family:${mono};font-size:44px;font-weight:700;letter-spacing:0.08em;color:#8DC14F;">${esc(formatado)}</td></tr>
+    <tr><td style="padding:0 32px 30px;font-family:${fonte};font-size:14px;line-height:1.55;color:#C9D3CB;">Ele vale por 10 minutos. Se não foi você que pediu, é só ignorar: ninguém entra sem o código.</td></tr>
+  </table>
+</td></tr></table>
+</body></html>`;
+  return { assunto, previa, html };
+}
