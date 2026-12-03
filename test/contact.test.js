@@ -24,7 +24,7 @@ describe("POST /contact", () => {
   it("guarda a mensagem e responde ok", async () => {
     const res = await post({ ...VALID, nome: "  Ana  ", email: "sucesso@example.com" });
     expect(res.status).toBe(200);
-    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://kapota.com.br");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://www.klysman.com.br");
     expect(await res.json()).toEqual({ status: "ok" });
     const row = (await listContacts(env.DB)).find((r) => r.email === "sucesso@example.com");
     expect(row).toMatchObject({ nome: "Ana", assunto: "Parceria", mensagem: "Oi, tudo bem?", status: "nova" });
@@ -79,7 +79,7 @@ describe("POST /contact", () => {
   it("responde o preflight OPTIONS com CORS", async () => {
     const res = await SELF.fetch("https://worker.example/contact", { method: "OPTIONS" });
     expect(res.status).toBe(200);
-    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://kapota.com.br");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://www.klysman.com.br");
     expect(res.headers.get("Access-Control-Allow-Methods")).toContain("POST");
     expect(res.headers.get("Access-Control-Allow-Headers")).toContain("Content-Type");
   });

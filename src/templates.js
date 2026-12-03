@@ -2,6 +2,8 @@
    KCM/09-Brands/kapota/design-system/email/email.js).
    Layout em tabela, estilo inline, tema escuro via prefers-color-scheme. */
 
+import { SITE } from "./origem.js";
+
 export const C = {
   preto: "#0a0a0a", carvao: "#161616", papel: "#f3f1ec", branco: "#ffffff",
   cinza: "#5c5c5c", fumaca: "#8f8f8f", linha: "#dcd8cf",
@@ -11,8 +13,7 @@ export const DISPLAY = "'Bricolage Grotesque','Helvetica Neue',Helvetica,Arial,s
 const CORPO = "'Helvetica Neue',Helvetica,Arial,sans-serif";
 export const MONO = "'Geist Mono','SF Mono',Menlo,Consolas,monospace";
 const FONTES = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Geist+Mono:wght@500&amp;display=swap";
-const SITE = "https://kapota.com.br";
-export const BLOG = "https://kapota.com.br/blog/";
+export const BLOG = `${SITE}/blog/`;
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 export const esc = (s) => String(s ?? "")
@@ -164,8 +165,8 @@ export function resumo({ posts, periodo, descadastrar }) {
       </table>
     </td></tr>
     ${rodape({
-      texto: "Você recebe este resumo porque assinou a newsletter em kapota.com.br. Ele chega toda segunda, às 8h, e só sai quando tem artigo novo.",
-      links: `${linkRodape(descadastrar, "Descadastrar", true)}&nbsp;&nbsp;·&nbsp;&nbsp;${linkRodape(SITE, "kapota.com.br")}`
+      texto: "Você recebe este resumo porque assinou a newsletter em klysman.com.br. Ele chega toda segunda, às 8h, e só sai quando tem artigo novo.",
+      links: `${linkRodape(descadastrar, "Descadastrar", true)}&nbsp;&nbsp;·&nbsp;&nbsp;${linkRodape(SITE, "klysman.com.br")}`
     })}`;
   return { assunto: assuntoResumo(posts), previa, html: documento({ titulo: assuntoResumo(posts), previa, corpo }) };
 }
@@ -183,7 +184,7 @@ export function confirmacao({ confirmar }) {
     })}
     ${rodape({
       texto: "Se você não pediu isso, é só ignorar este email. Sem a confirmação, você não recebe nada.",
-      links: linkRodape(SITE, "kapota.com.br")
+      links: linkRodape(SITE, "klysman.com.br")
     })}`;
   const previa = "Confirma e o resumo da semana começa a chegar toda segunda, às 8h.";
   return { assunto, previa, html: documento({ titulo: assunto, previa, corpo }) };

@@ -72,7 +72,16 @@ describe("POST /subscribe", () => {
 
   it("responde o preflight OPTIONS com CORS", async () => {
     const res = await SELF.fetch("https://worker.example/subscribe", { method: "OPTIONS" });
-    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://kapota.com.br");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://www.klysman.com.br");
+  });
+
+  it("aceita o endereço antigo do site e recusa origem de fora no CORS", async () => {
+    const pede = (origem) => SELF.fetch("https://worker.example/subscribe", { method: "OPTIONS", headers: { Origin: origem } });
+    expect((await pede("https://www.klysman.com.br")).headers.get("Access-Control-Allow-Origin")).toBe("https://www.klysman.com.br");
+    expect((await pede("https://kapota.com.br")).headers.get("Access-Control-Allow-Origin")).toBe("https://kapota.com.br");
+    const fora = await pede("https://outro.example");
+    expect(fora.headers.get("Access-Control-Allow-Origin")).toBe("https://www.klysman.com.br");
+    expect(fora.headers.get("Vary")).toBe("Origin");
   });
 
   it("devolve 503 com JSON quando o Resend está fora do ar", async () => {
@@ -85,7 +94,7 @@ describe("POST /subscribe", () => {
       body: JSON.stringify({ email: "resend-fora@example.com" }),
     });
     expect(res.status).toBe(503);
-    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://kapota.com.br");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://www.klysman.com.br");
     const body = await res.json();
     expect(typeof body.error).toBe("string");
   });
