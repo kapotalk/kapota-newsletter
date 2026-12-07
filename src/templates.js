@@ -210,6 +210,28 @@ export function acessoPainel({ codigo, nome }) {
   return { assunto, previa, html: documento({ titulo: assunto, previa, corpo }) };
 }
 
+// Aviso dos painéis pro dono (ex.: textos do Se Atualize prontos pras redes). Texto simples: parágrafo a cada linha em
+// branco, quebra de linha mantida. Nada foi publicado: o aviso só chama pra revisar.
+export function avisoPainel({ assunto, texto, link }) {
+  const paragrafos = String(texto).split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+    .map((p) => `<p class="kpe-texto" style="margin:0 0 16px;font-family:${CORPO};font-size:15px;line-height:1.6;color:${C.cinza};white-space:pre-line;">${esc(p)}</p>`).join("");
+  const corpo = `
+    ${capa({
+      rotulo: "Painéis",
+      sobrelinha: "Pra revisar",
+      titulo: "Tem coisa nova no painel",
+      texto: esc(assunto),
+      extra: `<div style="margin-top:32px;">${botao(link, "Abrir no painel")}</div>`
+    })}
+    <tr><td class="kpe-lado" style="padding:40px 36px 0;">${paragrafos}</td></tr>
+    ${rodape({
+      texto: "Aviso automático dos Painéis Kapota. Nada foi publicado: programar continua no seu clique.",
+      links: linkRodape("https://painel.kapota.com.br/", "painel.kapota.com.br")
+    })}`;
+  const previa = "Abra no painel pra revisar.";
+  return { assunto, previa, html: documento({ titulo: assunto, previa, corpo }) };
+}
+
 // Código de login do myfam (app da família). Visual próprio do myfam: amarelo, tinta, sem a marca Kapota.
 export function acessoMyfam({ codigo, nome }) {
   const formatado = `${codigo.slice(0, 3)} ${codigo.slice(3)}`;

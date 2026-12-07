@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sendAccessCode, sendConfirmationEmail, sendMyfamCode, sendWeeklyDigest } from "../src/email.js";
+import { sendAccessCode, sendConfirmationEmail, sendMyfamCode, sendPanelNotice, sendWeeklyDigest, validaAviso } from "../src/email.js";
 
 const env = { RESEND_API_KEY: "re_test_key" };
 
@@ -19,6 +19,31 @@ afterEach(() => {
 });
 
 describe("email", () => {
+  it("sendPanelNotice manda o aviso dos painéis com o link e os parágrafos", async () => {
+    const aviso = validaAviso({
+      para: "dono@example.com", assunto: "Se Atualize pronto pras redes: Teste",
+      texto: "X\nUm texto.\n\nThreads\nOutro texto.", link: "https://painel.kapota.com.br/painel/#calendario/ps-redes-abc"
+    });
+    await sendPanelNotice(env, aviso);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.to).toBe("dono@example.com");
+    expect(body.from).toBe("Painéis Kapota <acesso@kapota.com.br>");
+    expect(body.subject).toBe("Se Atualize pronto pras redes: Teste");
+    expect(body.html).toContain("https://painel.kapota.com.br/painel/#calendario/ps-redes-abc");
+    expect(body.html).toContain("Um texto.");
+    expect(body.html).toContain("Outro texto.");
+  });
+
+  it("validaAviso recusa email inválido, link fora do painel e texto vazio", () => {
+    const ok = { para: "a@b.co", assunto: "a", texto: "b", link: "https://painel.kapota.com.br/" };
+    expect(validaAviso(ok)).toEqual(ok);
+    expect(() => validaAviso({ ...ok, para: "x" })).toThrow();
+    expect(() => validaAviso({ ...ok, link: "https://outro.com/" })).toThrow();
+    expect(() => validaAviso({ ...ok, texto: "  " })).toThrow();
+    expect(() => validaAviso({ ...ok, assunto: "a".repeat(201) })).toThrow();
+  });
+
   it("sendMyfamCode manda o código do myfam com remetente e assunto próprios", async () => {
     await sendMyfamCode(env, "pessoa@example.com", "123456", "Josilenny");
     expect(fetch).toHaveBeenCalledTimes(1);

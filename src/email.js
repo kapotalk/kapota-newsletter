@@ -1,4 +1,4 @@
-import { resumo, confirmacao, acessoPainel, acessoMyfam, acessoAgroop } from "./templates.js";
+import { resumo, confirmacao, acessoPainel, acessoMyfam, acessoAgroop, avisoPainel } from "./templates.js";
 
 const FROM = "Klysman Kley <novidades@kapota.com.br>";
 
@@ -60,4 +60,19 @@ export async function sendMyfamCode(env, email, codigo, nome) {
 export async function sendAgroopCode(env, email, codigo, nome) {
   const { assunto, html } = acessoAgroop({ codigo, nome });
   return sendEmail(env, { to: email, subject: assunto, html, from: "Agroop <acesso@kapota.com.br>" });
+}
+
+// Aviso dos painéis pro dono; pedido pelo servidor dos painéis via service binding (Correio.avisoDoPainel em index.js).
+const LINK_PAINEL = /^https:\/\/painel\.kapota\.com\.br\/\S{0,500}$/;
+export function validaAviso(d) {
+  const o = d && typeof d === "object" ? d : {};
+  const para = String(o.para || ""), assunto = String(o.assunto || "").trim(), texto = String(o.texto || "").trim(), link = String(o.link || "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para) || !assunto || assunto.length > 200 || !texto || texto.length > 8000 || !LINK_PAINEL.test(link)) {
+    throw new Error("Pedido de aviso inválido");
+  }
+  return { para, assunto, texto, link };
+}
+export async function sendPanelNotice(env, aviso) {
+  const { assunto, html } = avisoPainel(aviso);
+  return sendEmail(env, { to: aviso.para, subject: assunto, html, from: "Painéis Kapota <acesso@kapota.com.br>" });
 }

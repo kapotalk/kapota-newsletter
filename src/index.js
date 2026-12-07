@@ -5,7 +5,7 @@ import { handleContact } from "./handlers/contact.js";
 import { handleRegisterPost } from "./handlers/registerPost.js";
 import { sendPendingDigest } from "./digest.js";
 import { WorkerEntrypoint } from "cloudflare:workers";
-import { sendAccessCode, sendMyfamCode, sendAgroopCode } from "./email.js";
+import { sendAccessCode, sendMyfamCode, sendAgroopCode, sendPanelNotice, validaAviso } from "./email.js";
 import { cadastrar, acesso, evento, visita, ErroCadastro } from "./materiais.js";
 
 // Chamado pelo servidor dos painéis (painel.kapota.com.br) por service binding.
@@ -34,6 +34,12 @@ export class Correio extends WorkerEntrypoint {
       throw new Error("Pedido de código inválido");
     }
     await sendAgroopCode(this.env, email, String(codigo), typeof nome === "string" ? nome.slice(0, 80) : "");
+    return { ok: true };
+  }
+
+  // Aviso dos painéis pro dono (ex.: textos do Se Atualize prontos pras redes), com o link que abre o painel.
+  async avisoDoPainel(dados) {
+    await sendPanelNotice(this.env, validaAviso(dados));
     return { ok: true };
   }
 }
