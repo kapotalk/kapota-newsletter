@@ -7,6 +7,7 @@ import { sendPendingDigest } from "./digest.js";
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { sendAccessCode, sendMyfamCode, sendAgroopCode, sendPanelNotice, validaAviso } from "./email.js";
 import { cadastrar, acesso, evento, visita, ErroCadastro } from "./materiais.js";
+import { registrar } from "./leituras.js";
 
 // Chamado pelo servidor dos painéis (painel.kapota.com.br) por service binding.
 // Não tem rota pública: só quem tem o binding consegue chamar.
@@ -67,6 +68,14 @@ export class Materiais extends WorkerEntrypoint {
   }
   async visita(material, titulo) {
     return visita(this.env, material, titulo);
+  }
+}
+
+// Chamado pelo Worker kapota-site (www.klysman.com.br) por service binding: o script do artigo mandou "abriu" ou "fim".
+// Só repassa slug, tipo e origem; qualquer outro campo do pedido fica de fora.
+export class Leituras extends WorkerEntrypoint {
+  async registrar(dados) {
+    return registrar(this.env, { slug: dados?.slug, tipo: dados?.tipo, origem: dados?.origem });
   }
 }
 
