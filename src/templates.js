@@ -19,6 +19,14 @@ const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 export const esc = (s) => String(s ?? "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+/** Link do artigo com a marca de origem que o contador do site lê (assets/leitura.js do kapota-site). Só acrescenta
+ *  ?origem= (ou &origem=) antes do #: não reescreve o resto do endereço e nunca lança erro, nem com link malformado. */
+export const comOrigem = (url, origem) => {
+  const s = String(url ?? ""), i = s.indexOf("#");
+  const base = i < 0 ? s : s.slice(0, i), hash = i < 0 ? "" : s.slice(i);
+  return `${base}${base.includes("?") ? "&" : "?"}origem=${encodeURIComponent(origem)}${hash}`;
+};
 const d2 = (n) => String(n).padStart(2, "0");
 // "2026-11-10" vira "ter 10/11"; data sem fuso, como está no banco
 const diaCurto = (iso) => {
@@ -125,7 +133,7 @@ function assuntoResumo(posts) {
 }
 
 function item(post, i) {
-  const url = esc(post.url);
+  const url = esc(comOrigem(post.url, "newsletter"));
   const quando = diaCurto(post.date_iso);
   return `
     <tr><td class="kpe-item" style="padding:28px 0;border-top:1px solid ${C.linha};">

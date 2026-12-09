@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { registrar, diaDeBrasilia, ORIGENS } from "../src/leituras.js";
 import { Leituras } from "../src/index.js";
 import { applyMigrations } from "./helpers/migrate.js";
+import { resumo, comOrigem } from "../src/templates.js";
 
 beforeAll(async () => {
   await applyMigrations(env);
@@ -69,5 +70,19 @@ describe("entrypoint Leituras", () => {
     expect(await Leituras.prototype.registrar.call(l, { slug: "um-artigo", tipo: "abriu", origem: "newsletter", ip: "1.2.3.4" })).toEqual({ ok: true });
     expect(await Leituras.prototype.registrar.call(l, undefined)).toEqual({ ok: false });
     expect(await total()).toBe(1);
+  });
+});
+
+describe("links do resumo semanal", () => {
+  it("cada artigo leva ?origem=newsletter", () => {
+    expect(comOrigem("https://www.klysman.com.br/blog/um-artigo/", "newsletter")).toBe("https://www.klysman.com.br/blog/um-artigo/?origem=newsletter");
+    expect(comOrigem("https://www.klysman.com.br/blog/um-artigo/?a=1", "newsletter")).toBe("https://www.klysman.com.br/blog/um-artigo/?a=1&origem=newsletter");
+    const { html } = resumo({
+      posts: [{ slug: "um-artigo", title: "Um artigo", excerpt: "Resumo.", url: "https://www.klysman.com.br/blog/um-artigo/", category: "Se Atualize #1", date_iso: "2026-12-09" }],
+      periodo: "07 a 13 de dezembro",
+      descadastrar: "https://exemplo.test/sair"
+    });
+    expect(html).toContain('href="https://www.klysman.com.br/blog/um-artigo/?origem=newsletter"');
+    expect(html).not.toContain('href="https://www.klysman.com.br/blog/um-artigo/"');
   });
 });
